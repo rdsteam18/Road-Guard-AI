@@ -1,0 +1,15 @@
+RoadGuard AI browser edition – third-party assets
+
+TensorFlow.js 4.22.0 (TensorFlow Authors) – Apache License 2.0
+https://github.com/tensorflow/tfjs
+Runtime source: https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js
+
+TensorFlow.js COCO-SSD 2.2.3 (TensorFlow Authors) – Apache License 2.0
+https://github.com/tensorflow/tfjs-models/tree/master/coco-ssd
+Runtime source: https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js
+Model: official ssdlite_mobilenet_v2 hosted distribution
+https://storage.googleapis.com/tfjs-models/savedmodel/ssdlite_mobilenet_v2/model.json
+
+See LICENSE-APACHE-2.0.txt for the Apache License.
+Optional ONNX Runtime Web is MIT-licensed (Microsoft); it is not bundled in this archive.
+The original YOLO11n weights are not redistributed in this archive. Respect their applicable Ultralytics license when exporting or distributing.

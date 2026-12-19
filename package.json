@@ -1,0 +1,12 @@
+{
+  "name":"roadguard-ai-web",
+  "private":true,
+  "version":"1.0.0",
+  "description":"Browser-based RoadGuard AI hackathon prototype",
+  "scripts":{
+    "test":"node --test tests/core.test.cjs",
+    "prepare:assets":"node scripts/prepare-assets.mjs",
+    "prepare:yolo-runtime":"node scripts/prepare-assets.mjs --yolo"
+  },
+  "engines":{"node":">=18"}
+}

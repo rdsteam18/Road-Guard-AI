@@ -1,0 +1,10 @@
+# Never commit credentials.
+*.env
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+node_modules/
+web/vendor-preparing/
+*.pyc

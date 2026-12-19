@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1321">
+  <meta name="description" content="RoadGuard AI — a local computer-vision road safety research prototype.">
+  <title>RoadGuard AI | Road Safety Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="roadguard-core.js"></script>
+  <script defer src="detectors.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#monitor">Skip to monitor</a>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">RG</span><div><strong>RoadGuard <span>AI</span></strong><small>Road safety lab</small></div></div>
+    <nav aria-label="Main navigation"><a href="#monitor" class="active">Monitor</a><a href="#history">Alert history</a><a href="#about">About</a></nav>
+    <span class="local-tag"><i></i> On-device processing</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">COMPUTER VISION PROTOTYPE</p><h1>Road safety monitor</h1><p>Detect pedestrians and vehicles. Review potential bounding-box overlaps in real time.</p></div>
+      <div class="intro-meta"><span class="status-dot"></span> <span id="system-status">Ready to start</span></div>
+    </section>
+    <section class="metrics" aria-label="Detection metrics">
+      <article class="metric"><span class="metric-label">Pedestrians</span><strong id="ped-count">0</strong><small>In the current frame</small></article>
+      <article class="metric"><span class="metric-label">Vehicles</span><strong id="veh-count">0</strong><small>In the current frame</small></article>
+      <article class="metric"><span class="metric-label">Alert events</span><strong id="alert-count">0</strong><small>Current session</small></article>
+      <article class="metric"><span class="metric-label">Analysis rate</span><strong><span id="fps">—</span> <small>fps</small></strong><small>Processed frames</small></article>
+    </section>
+    <section id="monitor" class="workspace" aria-label="Detection monitor">
+      <article class="panel monitor">
+        <div class="panel-heading"><div><h2>Detection feed</h2><p id="source-label">No input selected</p></div><span id="mode-badge" class="pill">Standby</span></div>
+        <div class="viewport" id="viewport">
+          <canvas id="feed" width="960" height="540" aria-label="Analyzed camera, uploaded media or simulated demonstration"></canvas>
+          <div id="placeholder" class="placeholder"><div class="camera-icon" aria-hidden="true">◎</div><h3>Start analyzing a road scene</h3><p>Use your camera, select a file, or try the simulated demo.</p></div>
+        </div>
+        <div class="controls">
+          <button id="camera" class="primary" type="button">Start camera</button>
+          <label class="button secondary" for="upload" tabindex="0" role="button">Upload image / video</label><input id="upload" type="file" accept="image/*,video/*" class="visually-hidden">
+          <button id="demo" class="secondary" type="button">Run demo</button>
+          <button id="stop" class="quiet" type="button" disabled>Stop</button>
+        </div>
+        <div class="legend"><span><i class="person"></i> Pedestrian</span><span><i class="vehicle"></i> Vehicle</span><span><i class="danger"></i> Overlap</span></div>
+        <p id="message" class="message" role="status" aria-live="polite">Camera requires HTTPS or localhost. Media stays on this device.</p>
+        <video id="media" playsinline muted preload="auto" class="visually-hidden" aria-hidden="true"></video>
+      </article>
+      <aside class="side">
+        <article id="risk-panel" class="panel risk-panel neutral"><span class="metric-label">Overlap status</span><div class="risk-icon" aria-hidden="true" id="risk-icon">—</div><h2 id="risk-title">Waiting for input</h2><p id="risk-text">Start a source to evaluate the bounding boxes.</p><div class="risk-foot"><strong id="pair-count">0</strong> overlapping pairs</div></article>
+        <article class="panel settings"><h2>Detection settings</h2>
+          <label for="engine">AI engine</label><select id="engine"><option value="coco">COCO-SSD (browser-ready)</option><option value="yolo">YOLO11n (local ONNX model)</option></select>
+          <p id="model-status" class="subtle">Model loads when you start real media.</p>
+          <div class="range-label"><label for="confidence">Minimum confidence</label><output id="conf-output" for="confidence">35%</output></div><input id="confidence" type="range" min="20" max="85" value="35" step="5">
+          <label class="switch-row"><input id="sound" type="checkbox"><span>Audio warning</span></label>
+          <p class="subtle">One alert per continuous overlap episode. Demo and real events are labeled separately.</p>
+        </article>
+      </aside>
+    </section>
+    <section class="lower-grid">
+      <article class="panel distribution">
+        <div class="panel-heading"><div><h2>Frame summary</h2><p>Detected class counts</p></div></div>
+        <div class="bars">
+          <div class="bar-label"><span>Pedestrians</span><b id="bar-person-value">0</b></div><div class="bar-track"><div id="bar-person" class="bar person"></div></div>
+          <div class="bar-label"><span>Vehicles</span><b id="bar-vehicle-value">0</b></div><div class="bar-track"><div id="bar-vehicle" class="bar vehicle"></div></div>
+          <div class="bar-label"><span>Overlap pairs</span><b id="bar-pair-value">0</b></div><div class="bar-track"><div id="bar-pair" class="bar danger"></div></div>
+        </div>
+      </article>
+      <article id="history" class="panel history">
+        <div class="panel-heading"><div><h2>Alert history</h2><p><span id="history-count">0</span> locally recorded events</p></div><button id="export" class="secondary" type="button" disabled>Export CSV</button></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Time</th><th scope="col">Source</th><th scope="col">Event</th><th scope="col">Pairs</th></tr></thead><tbody id="history-rows"><tr><td colspan="4" class="empty">No events recorded. Try the demo to inspect an alert.</td></tr></tbody></table></div>
+        <div class="history-footer"><small>Latest 200 events stored in this browser.</small><button id="clear" class="text-button" type="button" disabled>Clear history</button></div>
+      </article>
+    </section>
+    <section class="panel about" id="about"><div><h2>About RoadGuard AI</h2><p>Original Python research prototype: YOLO11n, OpenCV, ByteTrack and Streamlit. The web edition runs object detection and an intersection-based warning rule in the browser, with lightweight IoU tracking.</p><p><strong>Team:</strong> Devendra Singh Parihar · Government Engineering College, Modasa<br>Devdhar Singh Rajput · Indus University</p></div><div class="warning"><strong>Research demonstration only</strong><p>Bounding-box overlap is not a validated collision prediction. A lack of detected overlap does not mean a road is safe. Do not rely on this system while driving or for real-world safety decisions.</p></div></section>
+    <footer>RoadGuard AI · Hackathon prototype <a href="https://github.com/rdsteam18/Road-Guard-AI" target="_blank" rel="noopener noreferrer">Source repository</a></footer>
+  </main>
+  <noscript>This application requires JavaScript. No media is uploaded to a server.</noscript>
+</body>
+</html>
